@@ -11,12 +11,76 @@ const nav = [
   {id:"conclusions",label:"Conclusiones",icon:BookOpen}
 ];
 
+const evidences = [
+  {
+    image: "01-clonacion-repositorio.png",
+    title: "Clonación del repositorio",
+    description: "Descarga del repositorio del proyecto para trabajar con los archivos del equipo.",
+    category: "PREPARACIÓN"
+  },
+  {
+    image: "02-cambio-rama-develop.png",
+    title: "Cambio de rama",
+    description: "Selección de la rama de desarrollo para trabajar en el proyecto.",
+    category: "PREPARACIÓN"
+  },
+  {
+    image: "03-inicio-modelsim.png",
+    title: "Inicio de ModelSim",
+    description: "Apertura del entorno de simulación ModelSim Intel FPGA Starter Edition.",
+    category: "CONFIGURACIÓN"
+  },
+  {
+    image: "04-creacion-proyecto.png",
+    title: "Creación del proyecto",
+    description: "Configuración inicial del proyecto dentro de ModelSim.",
+    category: "CONFIGURACIÓN"
+  },
+  {
+    image: "05-agregar-archivos-proyecto.png",
+    title: "Carga de archivos",
+    description: "Incorporación de los archivos Verilog necesarios para el proyecto.",
+    category: "CONFIGURACIÓN"
+  },
+  {
+    image: "06-ejecucion-sim-do.png",
+    title: "Ejecución de sim.do",
+    description: "Ejecución del script de simulación para preparar el entorno de trabajo.",
+    category: "SIMULACIÓN"
+  },
+  {
+    image: "07-compilacion-sin-errores.png",
+    title: "Compilación del proyecto",
+    description: "El transcript de ModelSim muestra una compilación sin errores ni advertencias.",
+    category: "SIMULACIÓN"
+  },
+  {
+    image: "08-modulos-en-biblioteca-work.png",
+    title: "Módulos en biblioteca Work",
+    description: "Visualización de los módulos compilados en la biblioteca de trabajo.",
+    category: "SIMULACIÓN"
+  },
+  {
+    image: "09-seleccion-testbench-principal.png",
+    title: "Selección del testbench",
+    description: "Selección de MIPS_Monociclo_tb como banco de pruebas principal.",
+    category: "VALIDACIÓN"
+  },
+  {
+    image: "10-ventana-simulacion.png",
+    title: "Entorno de simulación",
+    description: "Vista de la interfaz de simulación preparada para observar las señales del sistema.",
+    category: "VALIDACIÓN"
+  }
+];
+
 function App() {
   const [active,setActive] = useState("overview");
   const [selected,setSelected] = useState("add");
   const [filter,setFilter] = useState("Todos");
   const [query,setQuery] = useState("");
   const [sidebarOpen,setSidebarOpen] = useState(false);
+  const [selectedEvidence, setSelectedEvidence] = useState(null);
   const current = instructions.find(item=>item.name===selected) || instructions[0];
   const filtered = useMemo(()=>instructions.filter(item=>(filter==="Todos"||item.format===filter)&&item.name.includes(query.toLowerCase())),[filter,query]);
 
@@ -65,9 +129,75 @@ function App() {
         <div className="panel table-wrap"><table><thead><tr><th>INSTRUCCIÓN</th><th>ESCENARIO</th><th>RESULTADO ESPERADO</th><th>OBSERVADO</th></tr></thead><tbody>{validationCases.map((row,i)=><tr key={i}><td><code>{row[0]}</code></td><td>{row[1]}</td><td>{row[2]}</td><td><span className="pending">{row[3]}</span></td></tr>)}</tbody></table><div className="table-note">Los estados observados se actualizarán con los resultados reales de las pruebas.</div></div>
       </section>
       <section className="section" id="evidence">
-        <div className="section-heading"><div><div className="eyebrow">SIMULACIÓN / 03</div><h2>Evidencias y formas de onda</h2><p>Área reservada para incorporar las capturas y resultados de simulación.</p></div></div>
-        <div className="evidence-grid">{["Diagrama general del datapath","Forma de onda · Formato R","Forma de onda · Formato I"].map((label,i)=><article className="evidence-card" key={label}><div className="evidence-art"><div className="evidence-icon">{i===0?<Cpu/>:<Activity/>}</div><span>IMAGEN PENDIENTE</span></div><b>{label}</b><small>Agrega la evidencia correspondiente en public/images.</small></article>)}</div>
-      </section>
+  <div className="section-heading">
+    <div>
+      <div className="eyebrow">IMPLEMENTACIÓN / 03</div>
+      <h2>Evidencias del proyecto</h2>
+      <p>
+        Registro visual del proceso de configuración, compilación
+        y preparación del entorno de simulación.
+      </p>
+    </div>
+    <span className="draft-badge">10 EVIDENCIAS</span>
+  </div>
+
+  <div className="evidence-grid">
+    {evidences.map((item, i) => (
+      <article className="evidence-card" key={item.image}>
+        <button
+          className="evidence-image-button"
+          onClick={() => setSelectedEvidence(item)}
+          aria-label={`Ampliar ${item.title}`}
+        >
+          <img
+            src={`/evidencias/${item.image}`}
+            alt={item.title}
+            className="evidence-image"
+          />
+          <span className="evidence-zoom">AMPLIAR ↗</span>
+        </button>
+
+        <div className="evidence-info">
+          <span className="evidence-category">{item.category}</span>
+          <b>{String(i + 1).padStart(2, "0")} · {item.title}</b>
+          <small>{item.description}</small>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {selectedEvidence && (
+    <div
+      className="evidence-modal"
+      onClick={() => setSelectedEvidence(null)}
+    >
+      <button
+        className="evidence-modal-close"
+        onClick={() => setSelectedEvidence(null)}
+        aria-label="Cerrar imagen"
+      >
+        <X size={24} />
+      </button>
+
+      <div
+        className="evidence-modal-content"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <img
+          src={`/evidencias/${selectedEvidence.image}`}
+          alt={selectedEvidence.title}
+        />
+        <div>
+          <span className="evidence-category">
+            {selectedEvidence.category}
+          </span>
+          <h3>{selectedEvidence.title}</h3>
+          <p>{selectedEvidence.description}</p>
+        </div>
+      </div>
+    </div>
+  )}
+</section>
       <section className="section" id="modules">
         <div className="section-heading"><div><div className="eyebrow">ARQUITECTURA / 04</div><h2>Módulos del datapath</h2><p>Responsabilidad de los diez bloques funcionales considerados.</p></div></div>
         <div className="modules-grid">{modules.map(([name,description],i)=><article className="module-card" key={name}><span>{String(i+1).padStart(2,"0")}</span><div><b>{name}</b><p>{description}</p></div></article>)}</div>
